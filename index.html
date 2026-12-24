@@ -6,9 +6,17 @@
 
   <title>Map Explorer</title>
 
+  <!-- start fetching map data before the scripts finish loading -->
+  <link rel="preload" href="https://tiles.openfreemap.org/styles/positron" as="fetch" crossorigin />
+  <link rel="preload" href="https://tiles.openfreemap.org/planet" as="fetch" crossorigin />
+
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css"
   />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -107,6 +115,8 @@
   </article>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
   <script src="script_forum_2.js"></script>
 
 </body>

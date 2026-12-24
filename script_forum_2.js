@@ -90,75 +90,32 @@ function createMap(id, center, zoom) {
     worldCopyJump: true
   }).setView(center, zoom);
 
-  L.GridLayer.RecolorTiles = L.GridLayer.extend({
+  const glMap = L.maplibreGL({
+    style: "https://tiles.openfreemap.org/styles/positron"
+  }).addTo(map).getMaplibreMap();
 
-    createTile(coords, done) {
+  glMap.on("style.load", () => {
 
-      const tile = document.createElement("canvas");
+    glMap.setPaintProperty("water", "fill-color", "rgb(23, 49, 88)");
+    glMap.setPaintProperty("waterway", "line-color", "rgb(23, 49, 88)");
 
-      const size = this.getTileSize();
+    glMap.getStyle().layers.forEach((layer) => {
 
-      tile.width = size.x;
-      tile.height = size.y;
+      if (layer["source-layer"] === "water_name") {
+        glMap.setPaintProperty(layer.id, "text-color", "#c5d0e0");
+        glMap.setPaintProperty(layer.id, "text-halo-color", "rgb(23, 49, 88)");
+      }
 
-      const ctx = tile.getContext("2d");
-
-      const img = new Image();
-
-      img.crossOrigin = "anonymous";
-
-      const s = "abcd"[Math.abs(coords.x + coords.y) % 4];
-
-      img.src =
-        `https://${s}.basemaps.cartocdn.com/light_nolabels/${coords.z}/${coords.x}/${coords.y}@2x.png`;
-
-      img.onload = () => {
-
-        ctx.drawImage(img, 0, 0, size.x, size.y);
-
-        const idata =
-          ctx.getImageData(0, 0, size.x, size.y);
-
-        const d = idata.data;
-
-        for (let i = 0; i < d.length; i += 4) {
-
-          const dr = d[i] - 213;
-          const dg = d[i + 1] - 218;
-          const db = d[i + 2] - 220;
-
-          if (dr * dr + dg * dg + db * db < 900) {
-
-            d[i] = 23;
-            d[i + 1] = 49;
-            d[i + 2] = 88;
-          }
-        }
-
-        ctx.putImageData(idata, 0, 0);
-
-        done(null, tile);
-      };
-
-      img.onerror = () => done(null, tile);
-
-      return tile;
-    }
+      // English place names only
+      if (["place", "water_name"].includes(layer["source-layer"])) {
+        glMap.setLayoutProperty(
+          layer.id,
+          "text-field",
+          ["coalesce", ["get", "name:en"], ["get", "name:latin"], ["get", "name"]]
+        );
+      }
+    });
   });
-
-  new L.GridLayer.RecolorTiles({
-    attribution:
-      '&copy; OpenStreetMap &copy; CARTO',
-    maxZoom: 19
-  }).addTo(map);
-
-  L.tileLayer(
-    "https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png",
-    {
-      subdomains: "abcd",
-      maxZoom: 19
-    }
-  ).addTo(map);
 
   return map;
 }
